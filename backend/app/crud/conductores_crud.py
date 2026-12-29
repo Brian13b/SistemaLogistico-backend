@@ -19,7 +19,9 @@ def crear_conductor(db: Session, conductor: ConductorCreate):
     return db_conductor
 
 def obtener_conductores(db: Session):
-    return db.query(Conductor).all()
+    # Sin la foto: la lista no la muestra y es lo que más pesa. Se pide aparte, por conductor.
+    columnas = [c for c in Conductor.__table__.columns if c.name != 'foto']
+    return db.query(*columnas).order_by(Conductor.id).all()
 
 def obtener_conductor(db: Session, conductor_id: int):
     return db.query(Conductor).filter(Conductor.id == conductor_id).first()
