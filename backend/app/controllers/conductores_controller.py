@@ -25,6 +25,10 @@ def crear_conductor_endpoint(conductor: ConductorCreate, db: Session = Depends(g
 def leer_conductores(db: Session = Depends(get_db)):
     return obtener_conductores(db)
 
+@router.get("/conductores/licencias_proximas_a_vencer/", response_model=list[Conductor])
+def obtener_conductores_con_licencias_proximas_a_vencer_endpoint(dias_antes: int, db: Session = Depends(get_db)):
+    return obtener_conductores_con_licencias_proximas_a_vencer(db, dias_antes)
+
 @router.get("/conductores/{conductor_id}", response_model=Conductor)
 def leer_conductor(conductor_id: int, db: Session = Depends(get_db)):
     db_conductor = obtener_conductor(db, conductor_id)
@@ -53,7 +57,3 @@ def buscar_conductores_por_nombre_endpoint(nombre: str, db: Session = Depends(ge
 @router.get("/conductores/buscar/apellido/", response_model=list[Conductor])
 def buscar_conductores_por_apellido_endpoint(apellido: str, db: Session = Depends(get_db)):
     return buscar_conductores_por_apellido(db, apellido)
-
-@router.get("/conductores/licencias_proximas_a_vencer/", response_model=list[Conductor])
-def obtener_conductores_con_licencias_proximas_a_vencer_endpoint(dias_antes: int, db: Session = Depends(get_db)):
-    return obtener_conductores_con_licencias_proximas_a_vencer(db, dias_antes)

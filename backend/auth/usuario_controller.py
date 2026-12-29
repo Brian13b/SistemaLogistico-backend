@@ -1,4 +1,4 @@
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, status
 from fastapi.security import OAuth2PasswordRequestForm
 from sqlalchemy.orm import Session
 from typing import Dict, List
@@ -77,6 +77,8 @@ def list_all_users(db: Session = Depends(get_db), current_user: UserResponse = D
 
 @router.get("/users/{username}", response_model=UserResponse)
 def get_user_details(username: str, db: Session = Depends(get_db), current_user: UserResponse = Depends(get_current_user)):
+    if current_user.role != UserRole.ADMINISTRADOR and current_user.username != username:
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="No tienes permiso para ver este usuario")
     db_user = get_user_by_username(db, username)
     if not db_user:
         raise HTTPException(
@@ -105,35 +107,18 @@ def remove_user(username: str, db: Session = Depends(get_db), current_user: User
     return None
 
 @router.post("/request-password-reset")
-def solicitar_recuperacion_contrasena(solicitud_recuperacion: PasswordResetRequest, db: Session = Depends(get_db)) -> Dict[str, str]:
-    usuario = get_user_by_email(db, solicitud_recuperacion.email)
-    if not usuario:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND, 
-            detail="No se encontró ningún usuario con este correo electrónico"
-        )
-    
-    token_recuperacion = create_password_reset_token(db, solicitud_recuperacion.email)
-    
-    if not token_recuperacion:
-        raise HTTPException(
-            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, 
-            detail="No se pudo generar el token de recuperación"
-        )
-    
-    enlace_recuperacion = f"{settings.FRONTEND_URL}/reset-password?token={token_recuperacion}&email={solicitud_recuperacion.email}"
-    
-    resultado_correo = send_password_reset_email(usuario.email, enlace_recuperacion)
-    
-    if not resultado_correo['success']:
-        raise HTTPException(
-            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, 
-            detail="No se pudo enviar el correo de recuperación"
-        )
-    
-    return {
-        "mensaje": "Se ha enviado un enlace de recuperación de contraseña a su correo electrónico"
+def solicitar_recuperacion_contrasena(solicitud_recuperacion: PasswordResetRequest, tareas: BackgroundTasks, db: Session = Depends(get_db)) -> Dict[str, str]:
+    respuesta = {
+        "mensaje": "Si el correo está registrado, vas a recibir un enlace de recuperación"
     }
+    usuario = get_user_by_email(db, solicitud_recuperacion.email)
+    if usuario:
+        token = create_password_reset_token(db, solicitud_recuperacion.email)
+        enlace = f"{settings.FRONTEND_URL}/reset-password?token={token}&email={solicitud_recuperacion.email}"
+        # El envío va en segundo plano: el tiempo de respuesta no delata si el correo existe
+        tareas.add_task(send_password_reset_email, usuario.email, enlace)
+    return respuesta
+
 
 @router.post("/reset-password")
 def recuperar_contrasena(datos_recuperacion: PasswordResetConfirm, db: Session = Depends(get_db)) -> Dict[str, str]:

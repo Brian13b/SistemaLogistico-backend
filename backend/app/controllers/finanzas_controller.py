@@ -2,7 +2,7 @@ from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
 from sqlalchemy import func, extract, desc, case
 from datetime import datetime
-from typing import Dict, Any
+from typing import Dict, Any, Optional
 from app.database.database import get_db
 from app.models.gastos import Gasto
 from app.models.ingresos import Ingreso
@@ -11,8 +11,11 @@ from app.models.viajes import Viaje
 router = APIRouter(prefix="/finanzas", tags=["Finanzas"])
 
 @router.get("/dashboard")
-def obtener_metricas_dashboard(mes: int = datetime.now().month, anio: int = datetime.now().year, db: Session = Depends(get_db)):
+def obtener_metricas_dashboard(mes: Optional[int] = None, anio: Optional[int] = None, db: Session = Depends(get_db)):
     """Devuelve todos los datos calculados para los gráficos"""
+    # Se calcula en cada pedido, no al arrancar el servidor
+    mes = mes or datetime.now().month
+    anio = anio or datetime.now().year
     try:
         # Totales del mes
         total_ingresos = db.query(func.sum(Ingreso.monto)).filter(
@@ -82,4 +85,5 @@ def obtener_metricas_dashboard(mes: int = datetime.now().month, anio: int = date
         }
 
     except Exception as e:
-        raise HTTPException(status_code=500, detail=str(e))
+        print(f"Error en el dashboard: {e}")
+        raise HTTPException(status_code=500, detail="No se pudieron calcular las métricas")

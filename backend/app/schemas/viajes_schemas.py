@@ -21,6 +21,10 @@ class ViajeCreate(ViajeBase):
 
 class Viaje(ViajeBase):
     id: int = Field(..., description="ID del viaje")
+    # Opcionales al leer: puede haber viajes cuyo vehículo o conductor ya se borró
+    vehiculo_id: Optional[int] = None
+    conductor_id: Optional[int] = None
+    codigo: Optional[str] = None
     fecha_creacion: datetime = Field(..., description="Fecha de creación del viaje")
     fecha_actualizacion: datetime = Field(..., description="Fecha de actualización del viaje")
 

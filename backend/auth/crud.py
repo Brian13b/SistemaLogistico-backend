@@ -1,4 +1,5 @@
 from datetime import datetime, timedelta
+import hashlib
 import secrets
 import smtplib
 from email.mime.text import MIMEText
@@ -12,6 +13,9 @@ from auth.schemas import UserCreate
 from auth.security import get_password_hash, verify_password
 from core.config import settings
 
+
+def _hash_token(token: str) -> str:
+    return hashlib.sha256(token.encode()).hexdigest()
 
 def create_user(db: Session, user: UserCreate):
     hashed_password = get_password_hash(user.password)
@@ -70,7 +74,7 @@ def create_password_reset_token(db: Session, email: str) -> Optional[str]:
     
     reset_token = secrets.token_urlsafe(32)
     
-    user.reset_token = reset_token
+    user.reset_token = _hash_token(reset_token)
     user.reset_token_expires_at = datetime.utcnow() + timedelta(hours=1)
     
     db.commit()
@@ -81,7 +85,7 @@ def create_password_reset_token(db: Session, email: str) -> Optional[str]:
 def reset_password(db: Session, email: str, reset_token: str, new_password: str) -> Dict[str, str]:
     user = db.query(User).filter(
         User.email == email,
-        User.reset_token == reset_token,
+        User.reset_token == _hash_token(reset_token),
         User.reset_token_expires_at > datetime.utcnow()
     ).first()
     
@@ -143,7 +147,6 @@ def send_password_reset_email(to_email: str, reset_link: str) -> Dict[str, bool]
 
         with smtplib.SMTP(settings.SMTP_SERVER, settings.SMTP_PORT) as server:
             server.starttls()
-            server.set_debuglevel(1)
             server.login(settings.EMAIL_USERNAME, settings.EMAIL_PASSWORD)
             
             server.sendmail(

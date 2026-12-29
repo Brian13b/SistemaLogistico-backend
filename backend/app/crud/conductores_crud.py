@@ -1,7 +1,9 @@
 import uuid
+from fastapi import HTTPException
 from sqlalchemy.orm import Session
 from datetime import datetime, timedelta
 from app.models.conductores import Conductor
+from app.models.conductor_documentos import ConductorDocumento
 from app.schemas.conductores_schemas import ConductorCreate
 
 def crear_conductor(db: Session, conductor: ConductorCreate):
@@ -31,14 +33,24 @@ def buscar_conductores_por_apellido(db: Session, apellido: str):
 def obtener_conductores_con_licencias_proximas_a_vencer(db: Session, dias_antes: int):
     hoy = datetime.now().date()
     fecha_limite = hoy + timedelta(days=dias_antes)
-    return db.query(Conductor).filter(Conductor.fecha_vencimiento_licencia <= fecha_limite).all()
+    return (
+        db.query(Conductor)
+        .join(ConductorDocumento, ConductorDocumento.id_conductor == Conductor.id)
+        .filter(
+            ConductorDocumento.tipo_documento.ilike("%licencia%"),
+            ConductorDocumento.fecha_vencimiento <= fecha_limite,
+        )
+        .distinct()
+        .all()
+    )
 
 def actualizar_conductor(db: Session, conductor_id: int, conductor: ConductorCreate):
     db_conductor = db.query(Conductor).filter(Conductor.id == conductor_id).first()
     if not db_conductor:
         return None
     
-    db_conductor.codigo = conductor.codigo
+    if conductor.codigo:
+        db_conductor.codigo = conductor.codigo
     db_conductor.nombre = conductor.nombre
     db_conductor.apellido = conductor.apellido
     db_conductor.dni = conductor.dni
@@ -56,6 +68,10 @@ def actualizar_conductor(db: Session, conductor_id: int, conductor: ConductorCre
 
 def eliminar_conductor(db: Session, conductor_id: int):
     db_conductor = db.query(Conductor).filter(Conductor.id == conductor_id).first()
+    if not db_conductor:
+        return None
+    if db_conductor.viajes or db_conductor.gastos or db_conductor.documentos:
+        raise HTTPException(status_code=409, detail="El conductor tiene viajes, gastos o documentos asociados. Cambiá su estado a Inactivo en lugar de borrarlo.")
     db.delete(db_conductor)
     db.commit()
     return db_conductor

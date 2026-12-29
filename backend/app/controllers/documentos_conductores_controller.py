@@ -1,3 +1,4 @@
+from urllib.parse import quote
 import json
 from typing import Optional
 from fastapi import APIRouter, Depends, HTTPException, File, Form, UploadFile
@@ -96,7 +97,7 @@ async def descargar_documento_conductor(documento_id: int, db: Session = Depends
             archivo_content,
             media_type="application/octet-stream",
             headers={
-                "Content-Disposition": f"attachment; filename={db_documento.archivo_nombre}"
+                "Content-Disposition": f"attachment; filename*=UTF-8''{quote(db_documento.archivo_nombre)}"
             }
         )
     
