@@ -1,3 +1,4 @@
+from urllib.parse import quote
 from fastapi import APIRouter, Depends, HTTPException, UploadFile, File, Form
 from fastapi.responses import StreamingResponse
 from sqlalchemy.orm import Session
@@ -99,7 +100,7 @@ async def descargar_documento_viaje(documento_id: int, db: Session = Depends(get
             archivo_content,
             media_type="application/octet-stream",
             headers={
-                "Content-Disposition": f"attachment; filename={db_documento.archivo_nombre}"
+                "Content-Disposition": f"attachment; filename*=UTF-8''{quote(db_documento.archivo_nombre)}"
             }
         )
     

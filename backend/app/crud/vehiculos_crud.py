@@ -1,4 +1,5 @@
 import uuid
+from fastapi import HTTPException
 from sqlalchemy.orm import Session
 from datetime import datetime
 from app.models.vehiculos import Vehiculo
@@ -44,6 +45,10 @@ def actualizar_vehiculo(db: Session, vehiculo_id: int, vehiculo: VehiculoCreate)
     db_vehiculo.patente = vehiculo.patente
     db_vehiculo.anio = vehiculo.anio
     db_vehiculo.tipo = vehiculo.tipo
+    db_vehiculo.tara = vehiculo.tara
+    db_vehiculo.carga_maxima = vehiculo.carga_maxima
+    if vehiculo.codigo:
+        db_vehiculo.codigo = vehiculo.codigo
     db_vehiculo.estado = vehiculo.estado
     db_vehiculo.kilometraje = vehiculo.kilometraje
     
@@ -59,6 +64,10 @@ def actualizar_vehiculo(db: Session, vehiculo_id: int, vehiculo: VehiculoCreate)
 
 def eliminar_vehiculo(db: Session, vehiculo_id: int):
     db_vehiculo = db.query(Vehiculo).filter(Vehiculo.id == vehiculo_id).first()
+    if not db_vehiculo:
+        return None
+    if db_vehiculo.viajes or db_vehiculo.gastos or db_vehiculo.documentos:
+        raise HTTPException(status_code=409, detail="El vehículo tiene viajes, gastos o documentos asociados. Cambiá su estado a Inactivo en lugar de borrarlo.")
     db.delete(db_vehiculo)
     db.commit()
     return db_vehiculo

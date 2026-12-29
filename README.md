@@ -1,43 +1,50 @@
-# 🚗 Backend Core - Gestión de Flotas
+# Sistema Logístico · Gestión
 
-El núcleo administrativo del **Sistema Logístico**. Este microservicio gestiona la lógica de negocio principal: recursos humanos, flota vehicular y logística de viajes.
+Servicio principal del negocio: usuarios, flota, viajes, clientes y finanzas.
+
+Parte de [Sistema Logístico](https://github.com/Brian13b/SistemaLogistico), una plataforma de gestión de flotas basada en microservicios.
+
+## Funcionalidades
+
+- Autenticación con JWT y roles **administrador** y **conductor**
+- Vehículos, conductores y viajes, con documentación almacenada en Google Drive
+- Clientes con validación de CUIT y condición frente al IVA
+- Gastos e ingresos; los cobros de facturas se registran automáticamente
+- Resumen financiero de 1 a 12 meses
+- Recuperación de contraseña por correo
+
+## Tecnologías
+
+Python · FastAPI · SQLAlchemy · Alembic · PostgreSQL · Pydantic
+
+## Ejecución local
+
+El entorno completo se levanta desde [devops](https://github.com/Brian13b/SistemaLogistico-devops). Para ejecutar solo este servicio:
+
+```bash
+cd backend
+pip install -r requirements.txt
+uvicorn app.main:app --port 8001
+python crear_admin.py   # primer administrador
+```
+
+## Variables de entorno
+
+| Variable | Descripción |
+| :--- | :--- |
+| `DATABASE_URL_BACKEND` | Conexión a PostgreSQL |
+| `JWT_SECRET_KEY` | Clave compartida entre los servicios |
+| `JWT_EXPIRE_MINUTES` | Duración de la sesión |
+| `ALLOWED_ORIGINS`, `FRONTEND_URL` | Origen y URL de la aplicación web |
+| `EMAIL_*`, `SMTP_*` | Correo de recuperación |
+| `GOOGLE_*` | Cuenta de servicio de Google Drive |
+
+Documentación interactiva de la API en `/docs`. Los cambios de esquema están en `backend/migrations`.
 
 ---
 
-## 🌟 Funcionalidades Principales
-- **Gestión de Recursos:** ABM (Alta, Baja, Modificación) de Vehículos y Empleados.
-- **Logística de Viajes:** Asignación de conductor + vehículo + ruta.
-- **Control Documental:** Gestión de vencimientos (Licencias, Seguros, VTV).
-- **Reportes:** Generación de estadísticas operativas.
-- **Autenticación:** Generación de tokens JWT para inicio de sesión.
+## Autor
 
----
+**Brian Battauz** · [GitHub](https://github.com/Brian13b)
 
-## 🔧 Modelado de Datos
-El sistema utiliza PostgreSQL para relacionar:
-- `Usuarios` (Roles y Permisos)
-- `Empleados` (Datos laborales)
-- `Vehículos` (Datos técnicos y estado)
-- `Viajes` (Origen, destino, carga, estados)
-
----
-
-## 🛡️ Stack Tecnológico
-- **Lenguaje:** Python
-- **Framework:** FastAPI
-- **ORM:** SQLAlchemy
-- **Base de Datos:** PostgreSQL
-- **Validación:** Pydantic
-
----
-
-## 🌱 Futuras Actualizaciones
-- [ ] **Mantenimiento:** Módulo para programar y registrar reparaciones de vehículos.
-- [ ] **Notificaciones:** Alertas automáticas por vencimiento de documentación.
-- [ ] **Dashboard Analítico:** Endpoints específicos para métricas de rentabilidad.
-- [ ] **Tests:** Cobertura de código con Pytest.
-
----
-
-## 👤 Autor
-**Brian Battauz** - [GitHub](https://github.com/Brian13b)
+Un desarrollo de **GB Soluciones Digitales** · Instagram: [@gbsolucionesdigitales](https://www.instagram.com/gbsolucionesdigitales)

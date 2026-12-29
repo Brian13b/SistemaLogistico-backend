@@ -8,6 +8,7 @@ class ViajeBase(BaseModel):
     destino: str = Field(..., min_length=3, max_length=50, description="Destino del viaje")
     vehiculo_id: int = Field(..., description="ID del vehículo asociado")
     conductor_id: int = Field(..., description="ID del conductor asociado")
+    cliente_id: Optional[int] = Field(None, description="Cliente al que se le factura")
     fecha_salida: date = Field(..., description="Fecha de salida del viaje")
     fecha_llegada: Optional[date] = Field(None, description="Fecha de llegada del viaje")
     producto: str = Field(..., min_length=3, max_length=50, description="Producto del viaje")
@@ -21,6 +22,10 @@ class ViajeCreate(ViajeBase):
 
 class Viaje(ViajeBase):
     id: int = Field(..., description="ID del viaje")
+    # Opcionales al leer: puede haber viajes cuyo vehículo o conductor ya se borró
+    vehiculo_id: Optional[int] = None
+    conductor_id: Optional[int] = None
+    codigo: Optional[str] = None
     fecha_creacion: datetime = Field(..., description="Fecha de creación del viaje")
     fecha_actualizacion: datetime = Field(..., description="Fecha de actualización del viaje")
 

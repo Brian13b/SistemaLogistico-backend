@@ -6,6 +6,9 @@ from sqlalchemy import pool
 from alembic import context
 
 from app.database.database import Base
+# Sin los modelos cargados, autogenerate interpreta que hay que borrar todas las tablas
+from app.models import conductores, vehiculos, viajes, conductor_documentos, vehiculo_documentos, viaje_documentos, gastos, ingresos  # noqa: F401
+from auth import usuario  # noqa: F401
 
 # this is the Alembic Config object, which provides
 # access to the values within the .ini file in use.

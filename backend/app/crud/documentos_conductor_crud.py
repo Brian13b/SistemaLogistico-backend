@@ -37,11 +37,7 @@ async def actualizar_documento_conductor_con_archivo(db: Session, documento_id: 
         setattr(db_documento, key, value)
     
     if archivo:
-        file_info = await drive_service.upload_file_to_drive(
-            archivo.file, 
-            archivo.filename, 
-            archivo.content_type
-        )
+        file_info = await drive_service.upload_file_to_drive(archivo)
         
         db_documento.archivo_url = file_info['url']
         db_documento.archivo_nombre = archivo.filename
@@ -53,6 +49,8 @@ async def actualizar_documento_conductor_con_archivo(db: Session, documento_id: 
 
 def eliminar_documento_conductor(db: Session, documento_id: int):
     db_documento = db.query(ConductorDocumento).filter(ConductorDocumento.id == documento_id).first()
+    if not db_documento:
+        return None
     db.delete(db_documento)
     db.commit()
     return db_documento

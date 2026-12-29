@@ -1,10 +1,15 @@
+import uuid
+from fastapi import HTTPException
 from sqlalchemy.orm import Session
 from datetime import date, datetime
 from app.models.viajes import Viaje
 from app.schemas.viajes_schemas import ViajeCreate
 
 def crear_viaje(db: Session, viaje: ViajeCreate):
-    db_viaje = Viaje(**viaje.model_dump())
+    datos = viaje.model_dump()
+    if not datos.get("codigo"):
+        datos["codigo"] = f"VJ-{uuid.uuid4().hex[:8].upper()}"
+    db_viaje = Viaje(**datos)
     db.add(db_viaje)
     db.commit()
     db.refresh(db_viaje)
@@ -31,14 +36,13 @@ def obtener_viajes_por_rango_fechas(db: Session, fecha_inicio: date, fecha_fin: 
 
 def actualizar_viaje(db: Session, viaje_id: int, viaje: ViajeCreate):
     db_viaje = db.query(Viaje).filter(Viaje.id == viaje_id).first()
-    db_viaje.origen = viaje.origen
-    db_viaje.destino = viaje.destino
-    db_viaje.vehiculo_id = viaje.vehiculo_id
-    db_viaje.fecha_salida = viaje.fecha_salida
-    db_viaje.fecha_llegada = viaje.fecha_llegada
-    db_viaje.precio = viaje.precio
-    db_viaje.peso = viaje.peso
-    db_viaje.estado = viaje.estado
+    if not db_viaje:
+        return None
+    datos = viaje.model_dump(exclude_unset=True)
+    if not datos.get("codigo"):
+        datos.pop("codigo", None)
+    for campo, valor in datos.items():
+        setattr(db_viaje, campo, valor)
     db_viaje.fecha_actualizacion = datetime.now()
     db.commit()
     db.refresh(db_viaje)
@@ -46,6 +50,10 @@ def actualizar_viaje(db: Session, viaje_id: int, viaje: ViajeCreate):
 
 def eliminar_viaje(db: Session, viaje_id: int):
     db_viaje = db.query(Viaje).filter(Viaje.id == viaje_id).first()
+    if not db_viaje:
+        return None
+    if db_viaje.documentos:
+        raise HTTPException(status_code=409, detail="El viaje tiene documentos. Eliminalos antes de borrar el viaje.")
     db.delete(db_viaje)
     db.commit()
     return db_viaje

@@ -24,6 +24,10 @@ class VehiculoLigero(BaseModel):
     anio: Optional[int] = None
     tipo: Optional[str] = None
     id_conductor: Optional[int] = None
+    codigo: Optional[str] = None
+    tara: Optional[int] = None
+    carga_maxima: Optional[int] = None
+    kilometraje: Optional[float] = None
     
     class Config:
         from_attributes = True

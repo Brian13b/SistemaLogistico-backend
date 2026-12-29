@@ -12,6 +12,8 @@ class Ingreso(Base):
     viaje_id = Column(Integer, ForeignKey("viajes.id"), nullable=True)
     
     cliente_cuit = Column(String, nullable=True) 
+    # Ingresos generados al registrar el cobro de una factura (la factura vive en otra base)
+    factura_id = Column(Integer, nullable=True, unique=True)
     
     descripcion = Column(String, nullable=True)
     monto = Column(Float, nullable=False)

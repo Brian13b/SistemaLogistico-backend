@@ -33,7 +33,7 @@ class GoogleDriveService:
         self.service = build('drive', 'v3', credentials=self.credentials)
         
         # Crear directorio temporal si no existe
-        self.temp_dir = "C:\\mis_archivos_temporales\\"
+        self.temp_dir = os.path.join(tempfile.gettempdir(), "gestion_flotas")
         os.makedirs(self.temp_dir, exist_ok=True)
 
     async def save_temp_file(self, upload_file: UploadFile) -> str:
@@ -82,15 +82,8 @@ class GoogleDriveService:
                 fields='id,name'
             ).execute()
             
-            # Dar permiso de lectura público
-            self.service.permissions().create(
-                fileId=uploaded_file.get('id'),
-                body={
-                    'type': 'anyone',
-                    'role': 'reader',
-                }
-            ).execute()
-            
+            # El archivo queda privado: se descarga por el endpoint /descargar, con autenticación
+
             # URL para acceder directamente al archivo
             file_url = f"https://drive.google.com/uc?id={uploaded_file.get('id')}"
             
@@ -140,5 +133,15 @@ class GoogleDriveService:
     def get_file_info(self, file_id: str):
         return self.service.files().get(fileId=file_id, fields='name,mimeType').execute()
 
-# Instancia singleton del servicio
-drive_service = GoogleDriveService()
+# Se inicializa en el primer uso: sin credenciales de Drive el resto de la API sigue funcionando
+class _DrivePerezoso:
+    _instancia = None
+
+    def __getattr__(self, nombre):
+        if _DrivePerezoso._instancia is None:
+            if not os.getenv("GOOGLE_PRIVATE_KEY"):
+                raise RuntimeError("Google Drive no está configurado (faltan las variables GOOGLE_*)")
+            _DrivePerezoso._instancia = GoogleDriveService()
+        return getattr(_DrivePerezoso._instancia, nombre)
+
+drive_service = _DrivePerezoso()

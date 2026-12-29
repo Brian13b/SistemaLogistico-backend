@@ -1,4 +1,4 @@
-from fastapi import Depends, HTTPException, status
+from fastapi import Depends, HTTPException, Request, status
 from fastapi.security import OAuth2PasswordBearer
 from jose import jwt, JWTError
 from sqlalchemy.orm import Session
@@ -42,3 +42,21 @@ def require_role(role: UserRole):
             )
         return current_user
     return role_checker
+
+_SIN_PERMISO = HTTPException(
+    status_code=status.HTTP_403_FORBIDDEN,
+    detail="No tienes permiso para realizar esta acción"
+)
+
+def lectura_o_admin(request: Request, current_user = Depends(get_current_user)):
+    """Cualquier usuario autenticado puede leer; solo el administrador modifica."""
+    if request.method not in ("GET", "HEAD") and current_user.role != UserRole.ADMINISTRADOR:
+        raise _SIN_PERMISO
+    return current_user
+
+def documentos_permiso(request: Request, current_user = Depends(get_current_user)):
+    """Documentos: solo administrador, salvo el aviso de próximos vencimientos."""
+    aviso = request.method == "GET" and "/proximos_vencimientos/" in request.url.path
+    if not aviso and current_user.role != UserRole.ADMINISTRADOR:
+        raise _SIN_PERMISO
+    return current_user
