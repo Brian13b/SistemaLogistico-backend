@@ -5,6 +5,7 @@ El núcleo administrativo del **Sistema Logístico**. Este microservicio gestion
 ---
 
 ## 🌟 Funcionalidades Principales
+
 - **Gestión de Recursos:** ABM (Alta, Baja, Modificación) de Vehículos y Empleados.
 - **Logística de Viajes:** Asignación de conductor + vehículo + ruta.
 - **Control Documental:** Gestión de vencimientos (Licencias, Seguros, VTV).
@@ -14,7 +15,9 @@ El núcleo administrativo del **Sistema Logístico**. Este microservicio gestion
 ---
 
 ## 🔧 Modelado de Datos
+
 El sistema utiliza PostgreSQL para relacionar:
+
 - `Usuarios` (Roles y Permisos)
 - `Empleados` (Datos laborales)
 - `Vehículos` (Datos técnicos y estado)
@@ -23,6 +26,7 @@ El sistema utiliza PostgreSQL para relacionar:
 ---
 
 ## 🛡️ Stack Tecnológico
+
 - **Lenguaje:** Python
 - **Framework:** FastAPI
 - **ORM:** SQLAlchemy
@@ -32,6 +36,7 @@ El sistema utiliza PostgreSQL para relacionar:
 ---
 
 ## 🌱 Futuras Actualizaciones
+
 - [ ] **Mantenimiento:** Módulo para programar y registrar reparaciones de vehículos.
 - [ ] **Notificaciones:** Alertas automáticas por vencimiento de documentación.
 - [ ] **Dashboard Analítico:** Endpoints específicos para métricas de rentabilidad.
@@ -40,4 +45,5 @@ El sistema utiliza PostgreSQL para relacionar:
 ---
 
 ## 👤 Autor
+
 **Brian Battauz** - [GitHub](https://github.com/Brian13b)

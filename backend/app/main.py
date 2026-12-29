@@ -7,7 +7,7 @@ from sqlalchemy.exc import IntegrityError
 from auth.usuario_controller import router as auth_router
 from auth.dependencies import lectura_o_admin, documentos_permiso, require_role
 from auth.usuario import UserRole
-from app.controllers import conductores_controller, vehiculos_controller, viajes_controller, documentos_conductores_controller, documentos_vehiculos_controller, documentos_viajes_controller, gastos_controller, ingresos_controller, finanzas_controller
+from app.controllers import conductores_controller, vehiculos_controller, viajes_controller, documentos_conductores_controller, documentos_vehiculos_controller, documentos_viajes_controller, gastos_controller, ingresos_controller, finanzas_controller, clientes_controller
 from app.database.database import Base, engine
 
 def create_tables():
@@ -40,6 +40,7 @@ app.include_router(documentos_vehiculos_controller.router, prefix="/api", tags=[
 app.include_router(viajes_controller.router, prefix="/api", tags=["Viajes"], dependencies=lectura)
 app.include_router(documentos_viajes_controller.router, prefix="/api", tags=["Documentos Viajes"], dependencies=documentos)
 app.include_router(gastos_controller.router, prefix="/api", tags=["Gastos"], dependencies=solo_admin)
+app.include_router(clientes_controller.router, prefix="/api", tags=["Clientes"], dependencies=solo_admin)
 app.include_router(ingresos_controller.router, prefix="/api", tags=["Ingresos"], dependencies=solo_admin)
 app.include_router(finanzas_controller.router, prefix="/api", tags=["Finanzas"], dependencies=solo_admin)
 
