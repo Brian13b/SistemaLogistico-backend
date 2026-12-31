@@ -1,8 +1,9 @@
 from typing import Optional
-from pydantic import BaseModel, Field
+from pydantic import Field
+from app.schemas.opcionales import VaciosComoNulos
 from datetime import datetime, date
 
-class DocumentoConductorBase(BaseModel):
+class DocumentoConductorBase(VaciosComoNulos):
     codigo_documento: Optional[str] = Field(None, min_length=3, max_length=50, description="Código del documento")
     id_conductor: int = Field(..., description="ID del conductor asociado")
     tipo_documento: str = Field(..., min_length=3, max_length=50, description="Tipo de documento del conductor")

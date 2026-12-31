@@ -41,8 +41,6 @@ def leer_documentos_conductores(db: Session = Depends(get_db)):
 @router.get("/documentos_conductores/conductor/{conductor_id}", response_model=list[DocumentoConductorResponse])
 def leer_documentos_conductor_por_conductor(conductor_id: int, db: Session = Depends(get_db)):
     db_documentos = obtener_documentos_conductor_por_conductor(db=db, conductor_id=conductor_id)
-    if not db_documentos:
-        raise HTTPException(status_code=404, detail="Documentos no encontrados")
     return db_documentos
 
 @router.get("/documentos_conductores/{documento_id}", response_model=DocumentoConductorResponse)

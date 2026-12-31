@@ -52,3 +52,11 @@ class PasswordResetConfirm(BaseModel):
 
     class Config:
         from_attributes = True
+
+
+class PerfilSchema(BaseModel):
+    nombre: Optional[str] = Field(None, max_length=100)
+    telefono: Optional[str] = Field(None, max_length=30)
+
+    class Config:
+        from_attributes = True

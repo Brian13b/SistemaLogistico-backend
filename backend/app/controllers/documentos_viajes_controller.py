@@ -41,8 +41,6 @@ def leer_documentos_viajes(db: Session = Depends(get_db)):
 @router.get("/documentos_viajes/viajes/{viaje_id}", response_model=list[DocumentoViajeResponse])
 def leer_documentos_viaje_por_viaje(viaje_id: int, db: Session = Depends(get_db)):
     db_documentos = obtener_documentos_viaje_por_viaje(db=db, viaje_id=viaje_id)
-    if not db_documentos:
-        raise HTTPException(status_code=404, detail="Documentos no encontrados")
     return db_documentos
 
 @router.get("/documentos_viajes/{documento_id}", response_model=DocumentoViajeResponse)

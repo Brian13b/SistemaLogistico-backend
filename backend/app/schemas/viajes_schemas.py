@@ -1,5 +1,5 @@
 from datetime import date, datetime
-from typing import Optional
+from typing import Literal, Optional
 from pydantic import BaseModel, Field
 
 class ViajeBase(BaseModel):
@@ -19,6 +19,9 @@ class ViajeBase(BaseModel):
 
 class ViajeCreate(ViajeBase):
     pass
+
+class CambioEstado(BaseModel):
+    estado: Literal["Programado", "En Progreso", "Completado", "Cancelado"]
 
 class Viaje(ViajeBase):
     id: int = Field(..., description="ID del viaje")

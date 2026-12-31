@@ -1,8 +1,9 @@
 from datetime import datetime
 from typing import Optional
-from pydantic import BaseModel, Field
+from pydantic import Field
+from app.schemas.opcionales import VaciosComoNulos
 
-class DocumentoViajeBase(BaseModel):
+class DocumentoViajeBase(VaciosComoNulos):
     tipo_documento: str = Field(..., min_length=3, max_length=50, description="Tipo de documento del viaje")
     codigo_documento: Optional[str] = Field(None, min_length=3, max_length=50, description="Código del documento del viaje")
     fecha_emision: Optional[datetime] = Field(None, description="Fecha de emisión del documento")

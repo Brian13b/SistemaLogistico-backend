@@ -4,11 +4,11 @@ from sqlalchemy.orm import Session
 from typing import Dict, List
 
 from app.database.database import get_db
-from auth.schemas import PasswordResetConfirm, PasswordResetRequest, UserCreate, Token, UserResponse, UserUpdate, UserAdminUpdate
+from auth.schemas import PasswordResetConfirm, PasswordResetRequest, UserCreate, Token, UserResponse, UserUpdate, UserAdminUpdate, PerfilSchema
 from auth.crud import create_password_reset_token, create_user, delete_user, get_user_by_email, get_user_by_username, list_users, reset_password, send_password_reset_email, update_user
 from auth.security import get_password_hash, verify_password, create_access_token
 from auth.dependencies import get_current_user, require_role
-from auth.usuario import UserRole
+from auth.usuario import UserRole, Perfil
 from core.config import settings
 
 router = APIRouter()
@@ -49,6 +49,19 @@ def update_user_details(username: str, user_update: UserAdminUpdate, db: Session
         update_data['hashed_password'] = get_password_hash(update_data.pop('password'))
 
     return update_user(db, username, update_data)
+
+@router.get("/perfil", response_model=PerfilSchema)
+def obtener_perfil(db: Session = Depends(get_db), current_user=Depends(get_current_user)):
+    return db.get(Perfil, current_user.id) or PerfilSchema()
+
+@router.put("/perfil", response_model=PerfilSchema)
+def guardar_perfil(datos: PerfilSchema, db: Session = Depends(get_db), current_user=Depends(get_current_user)):
+    perfil = db.get(Perfil, current_user.id) or Perfil(user_id=current_user.id)
+    perfil.nombre, perfil.telefono = datos.nombre, datos.telefono
+    db.add(perfil)
+    db.commit()
+    db.refresh(perfil)
+    return perfil
 
 @router.put("/me", response_model=UserResponse)
 def update_current_user(user_update: UserUpdate, db: Session = Depends(get_db), current_user: UserResponse = Depends(get_current_user)):

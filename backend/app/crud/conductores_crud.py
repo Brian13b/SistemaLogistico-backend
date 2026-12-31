@@ -1,7 +1,7 @@
-import uuid
 from fastapi import HTTPException
 from sqlalchemy.orm import Session
 from datetime import datetime, timedelta
+from app.crud.codigos import siguiente_codigo
 from app.models.conductores import Conductor
 from app.models.conductor_documentos import ConductorDocumento
 from app.schemas.conductores_schemas import ConductorCreate
@@ -10,7 +10,7 @@ def crear_conductor(db: Session, conductor: ConductorCreate):
     conductor_data = conductor.model_dump()
 
     if not conductor_data.get("codigo"):
-        conductor_data["codigo"] = f"C-{uuid.uuid4().hex[:6].upper()}"
+        conductor_data["codigo"] = siguiente_codigo(db, Conductor, "CHO-")
 
     db_conductor = Conductor(**conductor_data)
     db.add(db_conductor)

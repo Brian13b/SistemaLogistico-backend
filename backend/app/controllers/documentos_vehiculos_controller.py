@@ -37,8 +37,6 @@ async def crear_documento_vehiculo(documento_data: str = Form(...), archivo: Upl
 @router.get("/documentos_vehiculos/vehiculos/{vehiculo_id}", response_model=list[DocumentoVehiculoResponse])
 def leer_documentos_vehiculo_por_vehiculo(vehiculo_id: int, db: Session = Depends(get_db)):
     db_documentos = obtener_documentos_vehiculo_por_vehiculo(db=db, vehiculo_id=vehiculo_id)
-    if not db_documentos:
-        raise HTTPException(status_code=404, detail="Documentos no encontrados")
     return db_documentos
 
 @router.get("/documentos_vehiculos/", response_model=list[DocumentoVehiculoResponse])

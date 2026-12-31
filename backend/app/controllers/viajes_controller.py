@@ -2,8 +2,8 @@ from datetime import date
 from fastapi import APIRouter, HTTPException, Depends
 from fastapi.responses import JSONResponse
 from sqlalchemy.orm import Session
-from app.schemas.viajes_schemas import Viaje, ViajeCreate
-from app.crud.viajes_crud import crear_viaje, obtener_viajes, obtener_viaje, actualizar_viaje, eliminar_viaje, buscar_viajes_por_origen, buscar_viajes_por_destino, obtener_viajes_por_estado, obtener_viajes_por_rango_fechas
+from app.schemas.viajes_schemas import Viaje, ViajeCreate, CambioEstado
+from app.crud.viajes_crud import crear_viaje, obtener_viajes, obtener_viaje, actualizar_viaje, eliminar_viaje, cambiar_estado, buscar_viajes_por_origen, buscar_viajes_por_destino, obtener_viajes_por_estado, obtener_viajes_por_rango_fechas
 from app.database.database import get_db
 
 router = APIRouter()
@@ -35,6 +35,13 @@ def leer_viaje(viaje_id: int, db: Session = Depends(get_db)):
 @router.put("/viajes/{viaje_id}", response_model=Viaje)
 def actualizar_viaje_endpoint(viaje_id: int, viaje: ViajeCreate, db: Session = Depends(get_db)):
     db_viaje = actualizar_viaje(db, viaje_id, viaje)
+    if db_viaje is None:
+        raise HTTPException(status_code=404, detail="Viaje no encontrado")
+    return db_viaje
+
+@router.put("/viajes/{viaje_id}/estado", response_model=Viaje)
+def cambiar_estado_endpoint(viaje_id: int, cambio: CambioEstado, db: Session = Depends(get_db)):
+    db_viaje = cambiar_estado(db, viaje_id, cambio.estado)
     if db_viaje is None:
         raise HTTPException(status_code=404, detail="Viaje no encontrado")
     return db_viaje

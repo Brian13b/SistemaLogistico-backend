@@ -1,7 +1,7 @@
-import uuid
 from fastapi import HTTPException
 from sqlalchemy.orm import Session
 from datetime import datetime
+from app.crud.codigos import siguiente_codigo
 from app.models.vehiculos import Vehiculo
 from app.schemas.vehiculos_schemas import VehiculoCreate
 
@@ -12,7 +12,7 @@ def crear_vehiculo(db: Session, vehiculo: VehiculoCreate):
         vehiculo_data['id_conductor'] = None
 
     if not vehiculo_data.get('codigo'):
-        vehiculo_data['codigo'] = f"VC-{uuid.uuid4().hex[:6].upper()}"
+        vehiculo_data['codigo'] = siguiente_codigo(db, Vehiculo, "VEH-")
     db_vehiculo = Vehiculo(**vehiculo_data)
     
     db.add(db_vehiculo)

@@ -1,14 +1,14 @@
-import uuid
 from fastapi import HTTPException
 from sqlalchemy.orm import Session
 from datetime import date, datetime
+from app.crud.codigos import siguiente_codigo
 from app.models.viajes import Viaje
 from app.schemas.viajes_schemas import ViajeCreate
 
 def crear_viaje(db: Session, viaje: ViajeCreate):
     datos = viaje.model_dump()
     if not datos.get("codigo"):
-        datos["codigo"] = f"VJ-{uuid.uuid4().hex[:8].upper()}"
+        datos["codigo"] = siguiente_codigo(db, Viaje, f"VJ-{viaje.fecha_salida.year}-")
     db_viaje = Viaje(**datos)
     db.add(db_viaje)
     db.commit()
@@ -43,6 +43,16 @@ def actualizar_viaje(db: Session, viaje_id: int, viaje: ViajeCreate):
         datos.pop("codigo", None)
     for campo, valor in datos.items():
         setattr(db_viaje, campo, valor)
+    db_viaje.fecha_actualizacion = datetime.now()
+    db.commit()
+    db.refresh(db_viaje)
+    return db_viaje
+
+def cambiar_estado(db: Session, viaje_id: int, estado: str):
+    db_viaje = obtener_viaje(db, viaje_id)
+    if not db_viaje:
+        return None
+    db_viaje.estado = estado
     db_viaje.fecha_actualizacion = datetime.now()
     db.commit()
     db.refresh(db_viaje)
